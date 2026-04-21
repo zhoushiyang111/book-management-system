@@ -87,3 +87,67 @@ td {
   margin-top: 10px;
   color: #dc2626;
 }
+
+.search-bar {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+  align-items: center;
+}
+
+.search-input {
+  flex: 1;
+  min-width: 200px;
+}
+
+.search-btn {
+  white-space: nowrap;
+}
+
+.reset-btn {
+  white-space: nowrap;
+}
+
+.no-data {
+  text-align: center;
+  color: #6b7280;
+  padding: 24px 8px;
+}
+
+.pagination {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid #e5e7eb;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.page-info {
+  color: #6b7280;
+  font-size: 14px;
+}
+
+.page-buttons {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.page-buttons button {
+  min-width: 36px;
+  padding: 6px 10px;
+  font-size: 14px;
+}
+
+.page-buttons button.active {
+  background: #2563eb;
+  color: #fff;
+}
+
+.page-buttons button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

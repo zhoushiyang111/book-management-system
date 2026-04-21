@@ -1,6 +1,7 @@
 package com.example.bookms.controller;
 
 import com.example.bookms.model.Book;
+import com.example.bookms.model.PageResponse;
 import com.example.bookms.service.BookService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -21,8 +22,17 @@ public class BookController {
     }
 
     @GetMapping
-    public List<Book> list() {
-        return bookService.findAll();
+    public Object list(
+            @RequestParam(required = false) String keyword,
+            @RequestParam(required = false) Integer page,
+            @RequestParam(required = false, defaultValue = "10") Integer size) {
+        if (page != null && page > 0) {
+            return bookService.searchWithPagination(keyword, page, size);
+        } else if (keyword != null && !keyword.trim().isEmpty()) {
+            return bookService.search(keyword);
+        } else {
+            return bookService.findAll();
+        }
     }
 
     @GetMapping("/{id}")
