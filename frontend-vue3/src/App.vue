@@ -28,6 +28,20 @@
 
     <div class="card">
       <h2>图书列表</h2>
+      <div class="search-bar">
+        <input
+          v-model="searchKeyword"
+          placeholder="按书名/作者搜索..."
+          @keyup.enter="handleSearch"
+          class="search-input"
+        />
+        <button type="button" @click="handleSearch" class="search-btn">
+          搜索
+        </button>
+        <button type="button" @click="resetSearch" class="secondary reset-btn">
+          重置
+        </button>
+      </div>
       <table>
         <thead>
           <tr>
@@ -51,19 +65,58 @@
               <button class="danger" @click="deleteBook(book.id)">删除</button>
             </td>
           </tr>
+          <tr v-if="books.length === 0">
+            <td colspan="6" class="no-data">暂无图书数据</td>
+          </tr>
         </tbody>
       </table>
+      <div class="pagination" v-if="totalElements > 0">
+        <span class="page-info">
+          共 {{ totalElements }} 条记录，第 {{ currentPage }} / {{ totalPages }} 页
+        </span>
+        <div class="page-buttons">
+          <button
+            class="secondary"
+            :disabled="currentPage <= 1"
+            @click="goToPage(currentPage - 1)"
+          >
+            上一页
+          </button>
+          <button
+            class="secondary"
+            v-for="page in visiblePages"
+            :key="page"
+            :class="{ active: page === currentPage }"
+            @click="goToPage(page)"
+          >
+            {{ page }}
+          </button>
+          <button
+            class="secondary"
+            :disabled="currentPage >= totalPages"
+            @click="goToPage(currentPage + 1)"
+          >
+            下一页
+          </button>
+        </div>
+      </div>
     </div>
   </div>
 </template>
 
 <script setup>
-import { onMounted, reactive, ref } from "vue";
+import { computed, onMounted, reactive, ref } from "vue";
 
 const API_BASE = "http://localhost:8080/api/books";
+const PAGE_SIZE = 5;
 
 const books = ref([]);
 const errorMsg = ref("");
+const searchKeyword = ref("");
+const currentPage = ref(1);
+const totalPages = ref(1);
+const totalElements = ref(0);
+const pageSize = ref(PAGE_SIZE);
 
 const form = reactive({
   id: null,
@@ -73,9 +126,52 @@ const form = reactive({
   isbn: "",
 });
 
+const visiblePages = computed(() => {
+  const pages = [];
+  const start = Math.max(1, currentPage.value - 2);
+  const end = Math.min(totalPages.value, start + 4);
+  for (let i = start; i <= end; i++) {
+    pages.push(i);
+  }
+  return pages;
+});
+
 async function loadBooks() {
-  const res = await fetch(API_BASE);
-  books.value = await res.json();
+  let url = `${API_BASE}?page=${currentPage.value}&size=${pageSize.value}`;
+  if (searchKeyword.value.trim()) {
+    url += `&keyword=${encodeURIComponent(searchKeyword.value.trim())}`;
+  }
+  
+  const res = await fetch(url);
+  const data = await res.json();
+  
+  if (data.content) {
+    books.value = data.content;
+    totalPages.value = data.totalPages;
+    totalElements.value = data.totalElements;
+  } else {
+    books.value = data;
+    totalPages.value = 1;
+    totalElements.value = data.length;
+  }
+}
+
+function handleSearch() {
+  currentPage.value = 1;
+  loadBooks();
+}
+
+function resetSearch() {
+  searchKeyword.value = "";
+  currentPage.value = 1;
+  loadBooks();
+}
+
+function goToPage(page) {
+  if (page >= 1 && page <= totalPages.value) {
+    currentPage.value = page;
+    loadBooks();
+  }
 }
 
 function resetForm() {
