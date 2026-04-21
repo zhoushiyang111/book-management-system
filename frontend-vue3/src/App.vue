@@ -216,6 +216,8 @@ async function submitForm() {
   }
 
   resetForm();
+  searchKeyword.value = "";
+  currentPage.value = 1;
   await loadBooks();
 }
 
@@ -223,6 +225,10 @@ async function deleteBook(id) {
   const res = await fetch(`${API_BASE}/${id}`, { method: "DELETE" });
   if (res.ok) {
     await loadBooks();
+    if (books.value.length === 0 && currentPage.value > 1) {
+      currentPage.value -= 1;
+      await loadBooks();
+    }
   }
 }
 
